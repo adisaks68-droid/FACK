@@ -13,23 +13,35 @@ $rates = [
     'AUD' => 0.045   // ดอลลาร์ออสเตรเลีย
 ];
 
+// ข้อมูลชื่อและสัญลักษณ์ประกอบ UI
+$meta = [
+    'THB' => ['symbol' => '฿',  'name' => 'Thai Baht'],
+    'USD' => ['symbol' => '$',  'name' => 'US Dollar'],
+    'JPY' => ['symbol' => '¥',  'name' => 'Japanese Yen'],
+    'HKD' => ['symbol' => 'HK$', 'name' => 'HK Dollar'],
+    'EUR' => ['symbol' => '€',  'name' => 'Euro'],
+    'GBP' => ['symbol' => '£',  'name' => 'British Pound'],
+    'CNY' => ['symbol' => '¥',  'name' => 'Chinese Yuan'],
+    'KRW' => ['symbol' => '₩',  'name' => 'Korean Won'],
+    'SGD' => ['symbol' => 'S$', 'name' => 'Singapore Dollar'],
+    'AUD' => ['symbol' => 'A$', 'name' => 'Australian Dollar']
+];
+
 // กำหนดค่าเริ่มต้น
-$amount = '';
-$from_currency = 'THB';
-$to_currency = 'USD';
-$result_text = '';
+$amount = '';$from_currency = 'THB';
+$to_currency = 'USD';$result_text = '';
 
 // ตรวจสอบการส่งข้อมูลแบบ POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['calculate'])) {
     $amount = floatval($_POST['amount']);
-    $from_currency = $_POST['from_currency'] ?? 'THB';
-    $to_currency = $_POST['to_currency'] ?? 'USD';
+    $from_currency =$_POST['from_currency'] ?? 'THB';
+    $to_currency =$_POST['to_currency'] ?? 'USD';
 
     // คำนวณด้วยสูตรคณิตศาสตร์บรรทัดเดียว (ไม่ใช้ if-else / switch-case)
     $converted = ($amount / $rates[$from_currency]) * $rates[$to_currency];
 
     // จัดรูปแบบตัวเลขทศนิยม 2 ตำแหน่งพร้อมชื่อสกุลเงิน
-    $result_text = number_format($converted, 2) . ' ' . $to_currency;
+    $result_text = number_format($converted, 2) . ' ' .$to_currency;
 }
 ?>
 <!DOCTYPE html>
@@ -37,89 +49,75 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['calculate'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LAB-02: Currency Converter (10 Currencies)</title>
+    <title>Currency Exchange | LAB-02</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6">
-            <div class="card shadow-sm border-0 rounded-4">
-                <div class="card-header bg-primary text-white text-center py-3 rounded-top-4">
-                    <h4 class="mb-0">โปรแกรมคำนวณอัตราแลกเปลี่ยนเงินตรา</h4>
-                    <small>Currency Converter (10 สกุลเงิน)</small>
-                </div>
-                <div class="card-body p-4">
-                    
-                    <form method="POST" action="lab02.php">
-                        <!-- 01 / INPUT NUMBER: ช่องกรอกจำนวนเงิน -->
-                        <div class="mb-4">
-                            <label for="amount" class="form-label fw-bold">1. จำนวนเงินที่ต้องการแลกเปลี่ยน</label>
-                            <input type="number" step="any" min="0" class="form-control form-control-lg" 
-                                   id="amount" name="amount" placeholder="ระบุจำนวนเงิน เช่น 1000" 
-                                   value="<?= htmlspecialchars($amount) ?>" required>
-                        </div>
-
-                        <!-- 02 / SOURCE: สกุลเงินต้นทาง (Radio Button 10 สกุลเงิน) -->
-                        <div class="mb-4">
-                            <label class="form-label fw-bold d-block">2. สกุลเงินต้นทาง (From)</label>
-                            <div class="row g-2">
-                                <?php foreach ($rates as $code => $rate): ?>
-                                    <div class="col-4 col-sm-3">
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="radio" 
-                                                   name="from_currency" id="from_<?= $code ?>" 
-                                                   value="<?= $code ?>" <?= ($from_currency === $code) ? 'checked' : '' ?> required>
-                                            <label class="form-check-label" for="from_<?= $code ?>">
-                                                <?= $code ?>
-                                            </label>
-                                        </div>
-                                    </div>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-
-                        <!-- 03 / TARGET: สกุลเงินปลายทาง (Radio Button 10 สกุลเงิน) -->
-                        <div class="mb-4">
-                            <label class="form-label fw-bold d-block">3. สกุลเงินปลายทาง (To)</label>
-                            <div class="row g-2">
-                                <?php foreach ($rates as $code => $rate): ?>
-                                    <div class="col-4 col-sm-3">
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="radio" 
-                                                   name="to_currency" id="to_<?= $code ?>" 
-                                                   value="<?= $code ?>" <?= ($to_currency === $code) ? 'checked' : '' ?> required>
-                                            <label class="form-check-label" for="to_<?= $code ?>">
-                                                <?= $code ?>
-                                            </label>
-                                        </div>
-                                    </div>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-
-                        <!-- 04 / OUTPUT: ช่องแสดงผลลัพธ์ (readonly) -->
-                        <div class="mb-4">
-                            <label for="result" class="form-label fw-bold">ผลลัพธ์การคำนวณ</label>
-                            <input type="text" class="form-control form-control-lg bg-white fw-bold text-success" 
-                                   id="result" value="<?= htmlspecialchars($result_text) ?>" 
-                                   placeholder="ผลลัพธ์จะแสดงที่นี่" readonly>
-                        </div>
-
-                        <!-- 05 / ACTIONS: ปุ่มควบคุม Submit และ Reset -->
-                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                            <a href="lab02.php" class="btn btn-outline-secondary px-4">ล้างข้อมูล (Reset)</a>
-                            <button type="submit" name="calculate" class="btn btn-primary px-4">คำนวณ (Submit)</button>
-                        </div>
-                    </form>
-
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-</body>
-</html>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Fonts: Prompt -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        .exchange-card {
+            border: none;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+            overflow: hidden;
+            background: #ffffff;
+        }
+        .exchange-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            padding: 2rem 1.5rem;
+            color: #ffffff;
+        }
+        .section-badge {
+            display: inline-block;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.65rem;
+            border-radius: 2rem;
+            margin-bottom: 0.4rem;
+        }
+        /* ปรับแต่ง Radio Button ให้เป็นการ์ดกดเลือกสวยงาม */
+        .currency-radio {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .currency-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.6rem 0.4rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 0.85rem;
+            background-color: #f8fafc;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            height: 100%;
+        }
+        .currency-label:hover {
+            border-color: #93c5fd;
+            background-color: #ffffff;
+            transform: translateY(-2px);
+        }
+        .currency-radio:checked + .currency-label {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.15);
+        }
+        .currency-symbol {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #64748b;
+        }
